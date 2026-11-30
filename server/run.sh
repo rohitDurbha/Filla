@@ -23,6 +23,12 @@ for venv in ../.venv/bin/activate .venv/bin/activate; do
   if [ -f "$venv" ]; then
     # shellcheck disable=SC1090
     source "$venv"
+    # A venv made by uv or with --without-pip has no pip. Editors then fail
+    # every time they list packages, so put pip back once.
+    if ! python3 -m pip --version >/dev/null 2>&1; then
+      echo "Adding pip to the virtual environment."
+      python3 -m ensurepip --upgrade >/dev/null 2>&1 || true
+    fi
     break
   fi
 done

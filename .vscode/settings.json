@@ -1,0 +1,24 @@
+{
+  // Point VS Code at the project's own virtual environment. Without this the
+  // Python extension falls back to a bare "python" that has no pip (or does
+  // not exist on macOS), so its package refresh fails with
+  // "Failed to run python -m pip list".
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+
+  // The server writes a run folder, the SQLite tracker and the GitHub cache
+  // on every tailor. Each write used to wake the Python extension and start
+  // another package refresh, so keep these out of the file watcher.
+  "files.watcherExclude": {
+    "**/server/runs/**": true,
+    "**/server/filla.db*": true,
+    "**/server/github_cache.json": true,
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/tests/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/server/runs": true,
+    "**/.venv": true
+  }
+}
