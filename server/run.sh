@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Start (or restart) the Filla server.
 # Frees the port first, so a suspended or orphaned old server never blocks
-# a restart, then runs uvicorn with auto-reload so code changes and git
-# pulls take effect without a manual restart. Stop with Ctrl+C.
+# a restart, then runs uvicorn. Stop with Ctrl+C.
+#
+# Auto-reload is off by default. A reload kills any tailor that is running,
+# and iCloud touching files in a synced Documents folder looks like a code
+# change, so the server kept restarting by itself. While editing the server
+# code, start it with ./run.sh --reload (or FILLA_RELOAD=1).
 
 set -e
 cd "$(dirname "$0")"
@@ -40,4 +44,9 @@ if [ -n "$PIDS" ]; then
 fi
 
 echo "Filla server on http://127.0.0.1:$PORT (Ctrl+C to stop)"
-exec python3 -m uvicorn app:app --host 127.0.0.1 --port "$PORT" --reload
+RELOAD=()
+if [ "${1:-}" = "--reload" ] || [ "${FILLA_RELOAD:-0}" = "1" ]; then
+  RELOAD=(--reload)
+  echo "Auto-reload is on, code changes restart the server."
+fi
+exec python3 -m uvicorn app:app --host 127.0.0.1 --port "$PORT" "${RELOAD[@]}"

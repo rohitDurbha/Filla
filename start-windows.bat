@@ -8,5 +8,5 @@ if not exist .venv\Scripts\python.exe (
 )
 cd server
 echo Filla server on http://localhost:8765  (close this window to stop)
-..\.venv\Scripts\python -m uvicorn app:app --host 127.0.0.1 --port 8765 --reload
+..\.venv\Scripts\python -m uvicorn app:app --host 127.0.0.1 --port 8765
 pause

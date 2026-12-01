@@ -7,7 +7,9 @@ server/github_cache.json
 
 __pycache__/
 *.pyc
+.venv
 .venv/
+.venv.nosync/
 .DS_Store
 
 tests/node_modules/

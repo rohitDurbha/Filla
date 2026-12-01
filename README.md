@@ -97,8 +97,13 @@ and your one-time application answers. Start Filla writes it all to the
 server, and you are ready to apply.
 
 Prefer the terminal? `./setup.sh` checks prerequisites and builds the
-virtualenv, and `cd server && ./run.sh` starts the server with
-auto-reload.
+virtualenv, and `cd server && ./run.sh` starts the server. Add `--reload`
+when you are editing the server code and want changes picked up on save.
+
+If the repo lives in an iCloud synced Documents folder, the virtualenv is
+created as `.venv.nosync` with a `.venv` link to it. iCloud skips folders
+ending in `.nosync`, so the server libraries are never moved to the cloud
+and startup stays fast.
 
 ## Daily loop
 

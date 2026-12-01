@@ -27,7 +27,13 @@ fi
 
 echo
 echo "Creating virtualenv and installing server dependencies"
-python3 -m venv .venv
+# iCloud skips anything named *.nosync, so a repo inside a synced Documents
+# folder keeps its libraries on disk. .venv stays as a link for the scripts
+# and VS Code.
+if [ ! -e .venv ]; then
+  python3 -m venv .venv.nosync
+  ln -s .venv.nosync .venv
+fi
 # shellcheck disable=SC1091
 source .venv/bin/activate
 pip install -q -r server/requirements.txt
