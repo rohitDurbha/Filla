@@ -7,18 +7,9 @@
 set -e
 cd "$(dirname "$0")"
 
-PORT="${FILLA_PORT:-$(python3 -c "
-import yaml
-print(yaml.safe_load(open('../config.yaml'))['server'].get('port', 8765))
-" 2>/dev/null || echo 8765)}"
+echo "Starting Filla..."
 
-PIDS=$(lsof -ti tcp:"$PORT" 2>/dev/null || true)
-if [ -n "$PIDS" ]; then
-  echo "Port $PORT is held by process(es) $PIDS, freeing it."
-  kill -9 $PIDS 2>/dev/null || true
-  sleep 0.3
-fi
-
+# Activate the project venv first, so every python3 below is the venv one.
 for venv in ../.venv/bin/activate .venv/bin/activate; do
   if [ -f "$venv" ]; then
     # shellcheck disable=SC1090
@@ -32,6 +23,21 @@ for venv in ../.venv/bin/activate .venv/bin/activate; do
     break
   fi
 done
+
+PORT="${FILLA_PORT:-$(python3 -c "
+import yaml
+print(yaml.safe_load(open('../config.yaml'))['server'].get('port', 8765))
+" 2>/dev/null || echo 8765)}"
+
+# -n and -P skip hostname and port name lookups. Without them lsof can hang
+# for a long time on a slow or offline network. -sTCP:LISTEN only matches the
+# old server itself, so Chrome connections to the port are never killed.
+PIDS=$(lsof -nP -ti tcp:"$PORT" -sTCP:LISTEN 2>/dev/null || true)
+if [ -n "$PIDS" ]; then
+  echo "Port $PORT is held by process(es) $PIDS, freeing it."
+  kill -9 $PIDS 2>/dev/null || true
+  sleep 0.3
+fi
 
 echo "Filla server on http://127.0.0.1:$PORT (Ctrl+C to stop)"
 exec python3 -m uvicorn app:app --host 127.0.0.1 --port "$PORT" --reload
